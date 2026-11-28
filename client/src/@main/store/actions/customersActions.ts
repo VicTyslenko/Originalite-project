@@ -15,7 +15,7 @@ export const updateCustomer = createAsyncThunk<UserModels, ParamsProps>(
       const { data } = await axiosInstance.put(`/customers/${_id}`, params);
       return data;
     } catch (error: any) {
-      return rejectWithValue(error.response.data);
+      return rejectWithValue(error.response?.data ?? { message: error.message });
     }
   },
 );
@@ -27,7 +27,7 @@ export const getCustomer = createAsyncThunk<UserModels, void>(
       const { data } = await axiosInstance.get("/customers/me");
       return data;
     } catch (error: any) {
-      return rejectWithValue(error.response.data);
+      return rejectWithValue(error.response?.data ?? { message: error.message });
     }
   },
 );

@@ -12,7 +12,8 @@ export const publicInstance = axios.create({
 
 const privateInstance = axios.create({
   baseURL: API_URI,
-  timeout: 3000,
+  // Some requests (registration, orders) send an email before responding, which can take several seconds.
+  timeout: 15000,
   withCredentials: true,
 });
 

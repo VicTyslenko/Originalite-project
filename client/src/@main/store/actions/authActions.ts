@@ -12,7 +12,7 @@ export const actionFetchAuth = createAsyncThunk<UserModels, LoginProps, { reject
 
       return data;
     } catch (err: any) {
-      return rejectWithValue(err.response.data);
+      return rejectWithValue(err.response?.data ?? { message: err.message });
     }
   },
 );

@@ -20,7 +20,7 @@ export const getCart = createAsyncThunk<CartProps, void, { rejectValue: { messag
       const response = await fetchCart();
       return response.data;
     } catch (error: any) {
-      return rejectWithValue(error.response.data);
+      return rejectWithValue(error.response?.data ?? { message: error.message });
     }
   },
 );
@@ -108,6 +108,6 @@ export const deleteCart = createAsyncThunk<DeleteCartProps, void>("cart/deleteCa
     const { data } = await fetchDeleteCart();
     return data;
   } catch (error: any) {
-    return rejectWithValue(error.response.data);
+    return rejectWithValue(error.response?.data ?? { message: error.message });
   }
 });

@@ -80,7 +80,15 @@ exports.createCustomer = (req, res) => {
                   message: "User registered. Please check your email to confirm your account.",
                 });
               } catch (err) {
+                // The account is already saved — always respond, otherwise the request hangs
+                // and the user retries into "Email already exists".
                 logger.error("Failed to send verification email", err);
+                res.status(201).json({
+                  success: true,
+                  emailSent: false,
+                  message:
+                    "User registered, but we couldn't send the confirmation email. Please use 'resend email' to try again.",
+                });
               }
             })
 

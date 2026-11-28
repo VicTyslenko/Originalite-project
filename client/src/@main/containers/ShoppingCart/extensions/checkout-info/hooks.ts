@@ -61,7 +61,7 @@ export const useCheckoutInfo = () => {
 
       resetForm();
     } catch (error: any) {
-      setFieldError("discount", error.response.data.message);
+      setFieldError("discount", (error.response?.data ?? { message: error.message }).message);
       console.error("error", error);
     }
   };
