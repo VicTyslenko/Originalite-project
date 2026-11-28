@@ -150,11 +150,7 @@ const RegisterForm = () => {
                       close={handleModalClose}
                       text="We sent you a link, please verify your email."
                       confirm={handleModalClose}
-                      cancel={() => {
-                        handleResendLink(props.values.email);
-
-                        handleModalClose();
-                      }}
+                      cancel={handleResendLink}
                       actions
                       confirmText="Continue to main page"
                       cancelText="Resend email"
