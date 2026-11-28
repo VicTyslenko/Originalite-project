@@ -6,10 +6,9 @@ Found while writing the frontend docs (Nov 2026). Remove an entry when it's fixe
 
 | # | Issue | Where | Fix |
 |---|-------|-------|-----|
-| 1 | **Token refresh never fires when the access token expires.** The interceptor retries on `403`, but the backend's passport guard answers `401` for an expired/invalid access token. After 15 minutes, logged-in requests (cart, wishlist, orders) just fail until the page is reloaded. | [services/api/axios.ts:35](../../client/src/services/api/axios.ts#L35) | Check `status === 401` (and keep the `sent` flag to avoid loops). |
-| 2 | Wishlist add/remove use the **private** instance under the name `axiosInstance`, and `categoriesApi`/`colorsApi`/`productsApi` also import the default (private) export for public data. Works, but the naming is misleading and public calls get the 3 s timeout. | [services/api/](../../client/src/services/api/) | Use `publicInstance` for public endpoints; name the default import `privateInstance` everywhere. |
-| 3 | `refreshToken()` swallows errors and returns `undefined`; the interceptor then retries with `Bearer undefined`. | [shared/utils.ts](../../client/src/shared/utils.ts) | Re-throw (or return `null` and skip the retry), and clear auth state so the user is sent to login. |
-| 4 | `/editor/*` and `/account/*` have no route guard — anyone can open the admin UI. The server still rejects admin writes, so this is UX/information exposure rather than a security hole, but see backend known issue #1. | [routes/index.tsx](../../client/src/routes/index.tsx) | Add a `RequireAuth` / `RequireAdmin` wrapper using `useUserData()`. |
+| 1 | Wishlist add/remove use the **private** instance under the name `axiosInstance`, and `categoriesApi`/`colorsApi`/`productsApi` also import the default (private) export for public data. Works, but the naming is misleading and public calls get the 3 s timeout. | [services/api/](../../client/src/services/api/) | Use `publicInstance` for public endpoints; name the default import `privateInstance` everywhere. |
+| 2 | `/editor/*` and `/account/*` have no route guard — anyone can open the admin UI. The server rejects admin requests, so this is UX rather than a security hole. | [routes/index.tsx](../../client/src/routes/index.tsx) | Add a `RequireAuth` / `RequireAdmin` wrapper using `useUserData()`. |
+| 3 | `ordersFetchData` and `updateOrder` share the action type `"orders/actionFetchData"`, so `updateOrder` results land in the slice as if they were a new order. | [@main/store/actions/orders/ordersActions.ts](../../client/src/@main/store/actions/orders/ordersActions.ts) | Give `updateOrder` its own type, e.g. `"orders/updateOrder"`. |
 
 ## Cleanup
 
@@ -20,3 +19,8 @@ Found while writing the frontend docs (Nov 2026). Remove an entry when it's fixe
 - `js-cookie` and `redux-thunk` are installed but not needed (refresh cookie is httpOnly; Redux Toolkit already includes thunk).
 - [client/README.md](../../client/README.md) is outdated (old fly.dev link, `@editer` typo, Ukrainian-only) — replace it with a short pointer to these docs.
 - Root README tells you to create `client/.env` with `REACT_APP_API_URL`, but the code doesn't read it (see [architecture.md → API URL](architecture.md#api-url)). Either remove that from the README or make `axios.ts` use `process.env.REACT_APP_API_URL`.
+
+## Fixed
+
+- Token refresh never fired: the interceptor listened for `403`, the backend sends `401` → now refreshes on `401`.
+- `refreshToken()` swallowed errors and the interceptor retried with `Bearer undefined` → returns `null` on failure, clears the session, and the original error is surfaced.

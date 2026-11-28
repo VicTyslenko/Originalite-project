@@ -44,7 +44,7 @@ Defined in [config/passport.js](../../config/passport.js), [utils/tokens.js](../
 | Token | Lifetime | Where it lives | Signed with |
 |-------|----------|----------------|-------------|
 | Access token (JWT) | 15 min | Returned in the login response body; client sends it as `Authorization: Bearer <token>` | `SECRET_OR_KEY` |
-| Refresh token (JWT) | 7 days (JWT) / 1 day (cookie `maxAge`) | `httpOnly` cookie named `jwt`, also stored on the customer document | `SECRET_REFRESH_KEY` |
+| Refresh token (JWT) | 7 days | `httpOnly` cookie named `jwt`, also stored on the customer document | `SECRET_REFRESH_KEY` |
 | Email verification token | 1 day | Link in the sign-up email: `${CLIENT_URL}/verify?token=...` | `EMAIL_SECRET` |
 
 **Flow**

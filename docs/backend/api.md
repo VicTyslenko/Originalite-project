@@ -21,9 +21,9 @@ Entries marked ⚠️ have a problem described in [known-issues.md](known-issues
 | GET | `/refresh` | Public (cookie) | New access token from the refresh cookie |
 | POST | `/logout` | Public (cookie) | Clear refresh cookie and stored token |
 | GET | `/me` | User | Current customer's profile |
-| PUT | `/:id` | User | Edit profile |
-| PUT | `/password` | User | ⚠️ Change password — unreachable, see known issues |
-| GET | `/` | Public | ⚠️ List all customers |
+| PUT | `/password` | User | Change own password |
+| PUT | `/:id` | User | Edit own profile (admins: any profile) |
+| GET | `/` | Admin | List all customers (without passwords / tokens) |
 
 ## Products — `/api/products`
 
@@ -32,8 +32,8 @@ Entries marked ⚠️ have a problem described in [known-issues.md](known-issues
 | GET | `/` | Public | Paginated list. Query: `perPage`, `startPage`, `sort` (e.g. `-currentPrice`) |
 | GET | `/filter` | Public | Filtered list → `{ products, productsQuantity }`. Query: `perPage`, `startPage`, `minPrice` + `maxPrice`, `colors`, and any product field (`categories=men`, comma-separated for multiple values) |
 | GET | `/:itemNo` | Public | Single product by `itemNo` |
-| GET | `/search` | Public | ⚠️ Search by keywords in body `{ query }` — unreachable, see known issues |
-| POST | `/` | Public | ⚠️ Create product (should be Admin) |
+| POST | `/search` | Public | Search by keywords in body `{ query }` |
+| POST | `/` | Admin | Create product |
 | PUT | `/:id` | Admin | Update product |
 | POST | `/images` | Admin | Upload product images |
 
@@ -65,12 +65,14 @@ Entries marked ⚠️ have a problem described in [known-issues.md](known-issues
 
 | Method | Path | Access | Description |
 |--------|------|--------|-------------|
-| POST | `/` | Public | Place an order (guest or registered); sends confirmation email |
-| PUT | `/:id` | Public | ⚠️ Update order (should be protected) |
+| POST | `/` | Public · optional token | Place an order. With a valid token the order belongs to that customer; without one it's a guest order. `customerId` / `paymentStatus` in the body are ignored |
+| PUT | `/:id` | Public · optional token | Update contact/address/payment fields. Customer orders: owner or admin only. Sends a fixed confirmation email |
 | GET | `/` | User | Current customer's orders |
-| GET | `/:orderNo` | User | Single order |
-| DELETE | `/cancel/:id` | User | Cancel order |
-| DELETE | `/:id` | User | Delete order |
+| GET | `/:orderNo` | User | Single order — owner or admin only (404 otherwise) |
+| DELETE | `/cancel/:id` | User | Cancel order — owner or admin only |
+| DELETE | `/:id` | Admin | Delete order |
+
+"Optional token" routes return `401` if an `Authorization` header is sent but the token is expired or invalid, so the client refreshes instead of silently continuing as a guest.
 
 ## Comments — `/api/comments`
 
@@ -87,11 +89,11 @@ Entries marked ⚠️ have a problem described in [known-issues.md](known-issues
 
 | Method | Path | Access | Description |
 |--------|------|--------|-------------|
-| POST | `/` | Public | Subscribe to newsletter |
-| GET | `/` | Public | ⚠️ List all subscribers |
-| GET | `/:email` | Public | Get subscriber by email |
-| PUT | `/:id` | Public | ⚠️ Update subscriber |
-| PUT | `/email/:email` | Public | ⚠️ Update subscriber by email |
+| POST | `/` | Public | Subscribe to newsletter (body `{ email }`); sends a fixed welcome email |
+| GET | `/` | Admin | List all subscribers |
+| GET | `/:email` | Admin | Get subscriber by email |
+| PUT | `/:id` | Admin | Update subscriber |
+| PUT | `/email/:email` | Admin | Update subscriber by email and send them a letter |
 
 ## Reference & CMS data
 
