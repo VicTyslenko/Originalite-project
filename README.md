@@ -4,6 +4,7 @@ A full-stack fashion e-commerce application with a React/TypeScript frontend and
 
 **Live Demo:** [originalite-shop.vercel.app](https://originalite-shop.vercel.app)
 **API:** [originalite-server.onrender.com/api](https://originalite-server.onrender.com/api)
+**Docs:** [docs/](docs/README.md) — backend & frontend architecture, full API reference, known issues
 
 ---
 
