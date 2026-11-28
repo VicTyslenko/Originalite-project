@@ -33,11 +33,13 @@
 		"noEmit": false,
 		"verbatimModuleSyntax": true,
 		"strictPropertyInitialization": false,
-		"ignoreDeprecations": "5.0",
+		"ignoreDeprecations": "6.0",
 		"skipDefaultLibCheck": true,
 		"sourceMap": true,
 		"baseUrl": "src",
-		"outDir": "dist"
+		"types": ["node"],
+		"outDir": "dist",
+		"rootDir": "src"
 	},
 	"include": ["src"]
 }

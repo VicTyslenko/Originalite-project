@@ -1,4 +1,4 @@
-import { setAuth } from "@main/store/slices/auth/authSlice";
+import { clearDataAuth, setAuth } from "@main/store/slices/auth/authSlice";
 import { type Breakpoint, useMediaQuery, useTheme } from "@mui/material";
 import { publicInstance } from "services/api/axios";
 import { LocalStorage } from "utils/local-storage";
@@ -11,8 +11,9 @@ export const useGetMobileSize = (size: number | Breakpoint) => {
   return { isMobile };
 };
 
-// function sends request to check a refresh token and returns a new access token
-export const refreshToken = async () => {
+// Sends the refresh-token cookie and returns a new access token, or null if the session has ended.
+// Never throws, so callers (axios interceptor, auto-login) only need to check for null.
+export const refreshToken = async (): Promise<string | null> => {
   //avoiding a circular imports:
   const { store } = require("../store/index");
 
@@ -34,7 +35,11 @@ export const refreshToken = async () => {
 
     return null;
   } catch (error) {
+    // Refresh token missing/expired: clear the stale session so the UI shows the user as logged out.
     LocalStorage.removeKeepSignIn();
+    store.dispatch(clearDataAuth());
     console.error(error);
+
+    return null;
   }
 };

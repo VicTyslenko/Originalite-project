@@ -3,32 +3,25 @@ const sendMail = require("../commonHelpers/mailSender");
 const queryCreator = require("../commonHelpers/queryCreator");
 const _ = require("lodash");
 
-exports.addSubscriber = (req, res, next) => {
-  if (!req.body.letterSubject || !req.body.letterHtml) {
-    res.status(400).json({
-      message: "Subject (letterSubject) and content (letterHtml) is required."
-    });
+// Public endpoint — the email content is fixed here and never taken from the request,
+// otherwise anyone could use the shop's mailbox to send arbitrary HTML to any address.
+const WELCOME_LETTER = {
+  subject: "Welcome to Originalite",
+  html: "<p>Thank you for subscribing to the Originalite newsletter!</p>"
+};
 
-    return;
+exports.addSubscriber = (req, res, next) => {
+  if (!req.body.email) {
+    return res.status(400).json({ message: "Email is required." });
   }
 
   const subscriberMail = req.body.email;
-  const letterSubject = req.body.letterSubject;
-  const letterHtml = req.body.letterHtml;
+  const letterSubject = WELCOME_LETTER.subject;
+  const letterHtml = WELCOME_LETTER.html;
 
-  if (!letterSubject) {
-    return res.status(400).json({
-      message:
-        "This operation involves sending a letter to the client. Please provide field 'letterSubject' for the letter."
-    });
-  }
-
-  if (!letterHtml) {
-    return res.status(400).json({
-      message:
-        "This operation involves sending a letter to the client. Please provide field 'letterHtml' for the letter."
-    });
-  }
+  // Don't store client-supplied letter fields on the subscriber document.
+  delete req.body.letterSubject;
+  delete req.body.letterHtml;
 
   Subscriber.findOne({ email: req.body.email }).then(subscriber => {
     if (subscriber && subscriber.enabled) {

@@ -21,26 +21,24 @@ module.exports = async passport => {
           }
           return done(null, false);
         })
-        .catch(err => console.log(err));
+        // Pass DB errors to passport; without done() the request would hang forever.
+        .catch(err => done(err, false));
     })
   );
 
   passport.use(
     "jwt-admin",
     new JwtStrategy(opts, (jwt_payload, done) => {
-
-        console.log(jwt_payload);
-
-        Customer.findById(jwt_payload.id)
+      Customer.findById(jwt_payload.id)
         .then(customer => {
-            if (customer && customer.isAdmin) {
+          if (customer && customer.isAdmin) {
             return done(null, customer);
           }
           return done(null, false, {
             message: "You have not enough permissions for this operation"
           });
         })
-        .catch(err => console.log(err));
+        .catch(err => done(err, false));
     })
   );
 };

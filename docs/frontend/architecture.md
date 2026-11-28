@@ -114,7 +114,7 @@ Two Axios instances in [services/api/axios.ts](../../client/src/services/api/axi
 | `publicInstance` | Login-free calls: refresh, verify email, discount codes | No |
 | `privateInstance` (default export) | Everything else | Yes — reads `auth.data.accessToken` from the store |
 
-The private instance also has a response interceptor: on an auth error it calls `refreshToken()`, stores the new access token, and retries the request once. (See [known-issues.md](known-issues.md#bugs) — it currently listens for the wrong status code.)
+The private instance also has a response interceptor: on a `401` it calls `refreshToken()`, stores the new access token, and retries the request once. If the refresh fails, the session is cleared and the original error is returned.
 
 ## Authentication flow (client side)
 

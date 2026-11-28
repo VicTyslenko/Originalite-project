@@ -1,6 +1,6 @@
 const express = require("express");
 const router = express.Router();
-const passport = require("passport"); 
+const passport = require("passport");
 
 const {
   addSubscriber,
@@ -10,26 +10,18 @@ const {
   getSubscriber
 } = require("../controllers/subscribers");
 
-router.post(
-  "/",
-  // passport.authenticate("jwt-admin", { session: false }),
-  addSubscriber
-);
+const adminOnly = passport.authenticate("jwt-admin", { session: false });
 
-router.put(
-  "/:id",
-  // passport.authenticate("jwt-admin", { session: false }),
-  updateSubscriberById
-);
+// Public: anyone can subscribe to the newsletter (welcome email content is fixed on the server).
+router.post("/", addSubscriber);
 
-router.put(
-    "/email/:email",
-    // passport.authenticate("jwt-admin", { session: false }),
-    updateSubscriberByEmail
-)
+// Admin only: these expose subscriber emails or send emails with admin-supplied content.
+router.put("/:id", adminOnly, updateSubscriberById);
 
-router.get("/", getSubscribers)
+router.put("/email/:email", adminOnly, updateSubscriberByEmail);
 
-router.get("/:email", getSubscriber)
+router.get("/", adminOnly, getSubscribers);
+
+router.get("/:email", adminOnly, getSubscriber);
 
 module.exports = router;

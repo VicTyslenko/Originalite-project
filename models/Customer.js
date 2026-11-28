@@ -71,7 +71,17 @@ const CustomerSchema = new Schema(
       default: Date.now,
     },
   },
-  { strict: true }
+  {
+    strict: true,
+    // Never send credentials to clients — applies to res.json(customer) and to populated refs (e.g. orders.customerId).
+    toJSON: {
+      transform: (doc, ret) => {
+        delete ret.password;
+        delete ret.refreshToken;
+        return ret;
+      },
+    },
+  }
 );
 
 CustomerSchema.methods.comparePassword = function (candidatePassword, cb) {
