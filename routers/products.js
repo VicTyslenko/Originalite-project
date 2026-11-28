@@ -58,8 +58,12 @@ router.post(
 
 router.post(
   "/",
+  passport.authenticate("jwt-admin", { session: false }),
   addProduct
 );
+
+// Must be declared before "/:itemNo" routes. POST because the query is sent in the body.
+router.post("/search", searchProducts);
 
 router.put(
   "/:id",
@@ -72,7 +76,5 @@ router.get("/", getProducts)
 router.get("/filter", getProductsFilterParams);
 
 router.get("/:itemNo", getProductById);
-
-router.get("/search", searchProducts);
 
 module.exports = router;

@@ -149,7 +149,7 @@ exports.getProductsFilterParams = async (req, res, next) => {
 
 exports.searchProducts = async (req, res, next) => {
   if (!req.body.query) {
-    res.status(400).json({ message: "Query string is empty" });
+    return res.status(400).json({ message: "Query string is empty" });
   }
 
   //Taking the entered value from client in lower-case and trimed

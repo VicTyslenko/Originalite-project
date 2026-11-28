@@ -197,7 +197,7 @@ exports.loginCustomer = async (req, res) => {
 
     res.cookie("jwt", refreshToken, {
       httpOnly: true,
-      maxAge: 24 * 60 * 60 * 1000,
+      maxAge: 7 * 24 * 60 * 60 * 1000, // matches the refresh JWT lifetime in utils/tokens.js
       secure: isProduction,
       sameSite: isProduction ? "None" : "Lax",
     });
@@ -304,6 +304,10 @@ exports.getCustomer = (req, res) => {
 // Controller for editing customer personal info
 exports.editCustomerInfo = async (req, res) => {
   try {
+    if (req.params.id !== req.user.id && !req.user.isAdmin) {
+      return res.status(403).json({ message: "You can only edit your own profile" });
+    }
+
     const { errors, isValid } = validateRegistrationForm(req.body);
 
     if (!isValid) {

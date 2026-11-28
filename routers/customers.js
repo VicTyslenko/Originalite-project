@@ -30,7 +30,10 @@ const {
 // @access  Public
 router.post("/", authLimiter, createCustomer);
 
-router.get("/", getCustomers);
+// @route   GET /customers
+// @desc    List all customers (admin panel)
+// @access  Admin
+router.get("/", passport.authenticate("jwt-admin", { session: false }), getCustomers);
 
 router.post("/resend-email", authLimiter, resendEmail);
 
@@ -50,14 +53,15 @@ router.get("/refresh", refreshToken);
 
 router.get("/me", passport.authenticate("jwt", { session: false }), getCustomer);
 
-// @route   PUT /customers
-// @desc    Return current customer
+// @route   PUT /customers/password
+// @desc    Change current customer's password
+// @access  Private
+// NOTE: must stay above PUT /:id, otherwise Express matches "/:id" with id = "password".
+router.put("/password", passport.authenticate("jwt", { session: false }), updatePassword);
+
+// @route   PUT /customers/:id
+// @desc    Edit customer info (own profile, or any profile for admins)
 // @access  Private
 router.put("/:id", passport.authenticate("jwt", { session: false }), editCustomerInfo);
-
-// @route   POST /customers/profile/update-password
-// @desc    Return current customer and success or error message
-// @access  Private
-router.put("/password", passport.authenticate("jwt", { session: false }), updatePassword);
 
 module.exports = router;
