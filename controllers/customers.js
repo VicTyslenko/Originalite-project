@@ -2,6 +2,7 @@ const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const _ = require("lodash");
 const sendMail = require("../commonHelpers/mailSender");
+const { sendMailInBackground } = require("../commonHelpers/mailSender");
 const keys = require("../config/keys");
 const uniqueRandom = require("unique-random");
 const rand = uniqueRandom(10000000, 99999999);
@@ -57,38 +58,27 @@ exports.createCustomer = (req, res) => {
 
           newCustomer
             .save()
-            .then(async (customer) => {
-              try {
-                const emailToken = jwt.sign(
-                  {
-                    email: customer.email,
-                  },
-                  process.env.EMAIL_SECRET,
-                  { expiresIn: "1d" }
-                );
+            .then((customer) => {
+              // The account is saved — respond now. The confirmation email is sent in the
+              // background, so a slow or unreachable mail server can't make registration time out.
+              res.json({
+                success: true,
+                message: "User registered. Please check your email to confirm your account.",
+              });
 
+              try {
+                const emailToken = jwt.sign({ email: customer.email }, process.env.EMAIL_SECRET, { expiresIn: "1d" });
                 const confirmLink = `${process.env.CLIENT_URL || "http://localhost:3000"}/verify?token=${emailToken}`;
 
-                await sendMail(
+                sendMailInBackground(
                   customer.email,
                   "Confirm your email",
                   `<h2>Hi ${customer.firstName}</h2>
                    <p>Please confirm your email by clicking <a href="${confirmLink}">here</a>.</p>`
                 );
-                res.json({
-                  success: true,
-                  message: "User registered. Please check your email to confirm your account.",
-                });
               } catch (err) {
-                // The account is already saved — always respond, otherwise the request hangs
-                // and the user retries into "Email already exists".
-                logger.error("Failed to send verification email", err);
-                res.status(201).json({
-                  success: true,
-                  emailSent: false,
-                  message:
-                    "User registered, but we couldn't send the confirmation email. Please use 'resend email' to try again.",
-                });
+                // e.g. EMAIL_SECRET missing — the user can still request a new link via "resend email"
+                logger.error("Failed to create verification email", err);
               }
             })
 
