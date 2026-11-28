@@ -32,17 +32,18 @@ privateInstance.interceptors.response.use(
   res => res,
   async error => {
     const prevRequest = error?.config;
-    if (error?.response?.status === 403 && !prevRequest?.sent) {
+    // The backend's passport guard answers 401 for a missing/expired access token.
+    // (403 is what /customers/refresh returns when the refresh token itself is invalid.)
+    if (error?.response?.status === 401 && prevRequest && !prevRequest.sent) {
       prevRequest.sent = true;
 
-      try {
-        const newToken = await refreshToken();
+      const newToken = await refreshToken();
 
-        prevRequest.headers["Authorization"] = `Bearer ${newToken}`;
-        return privateInstance(prevRequest);
-      } catch (error) {
-        return Promise.reject(error);
-      }
+      // Refresh failed — the session is over; surface the original error.
+      if (!newToken) return Promise.reject(error);
+
+      prevRequest.headers["Authorization"] = `Bearer ${newToken}`;
+      return privateInstance(prevRequest);
     }
     return Promise.reject(error);
   },
