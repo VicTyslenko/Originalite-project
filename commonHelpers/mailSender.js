@@ -1,40 +1,43 @@
 const nodemailer = require("nodemailer");
-const keys = require("../config/keys");
-const getConfigs = require("../config/getConfigs");
+const logger = require("../utils/logger");
 
-module.exports = async (subscriberMail, letterSubject, letterHtml) => {
-  // const configs = await getConfigs();
-  // console.log(configs);
-  // if (!configs) {
-  //   return;
-  // }
+// Without these, nodemailer waits up to 2 minutes when the mail server can't be reached
+// (e.g. Render's free plan blocks outgoing SMTP), and the HTTP request hangs with it.
+const TIMEOUTS = {
+  connectionTimeout: 10000, // ms to establish the connection
+  greetingTimeout: 10000, // ms to wait for the server greeting after connecting
+  socketTimeout: 15000, // ms of inactivity allowed on the connection
+};
 
-  //authorization for sending email
-  // let transporter = nodemailer.createTransport({
-  //   service: process.env.NODE_ENV === "production" ? configs.production.email.mailService : configs.development.email.mailService,
-  //   auth: {
-  //     user: process.env.NODE_ENV === "production" ? configs.production.email.mailUser : configs.development.email.mailUser,
-  //     pass: process.env.NODE_ENV === "production" ? configs.production.email.mailPassword : configs.development.email.mailPassword,
-  //   },
-  // });
-
-  let transporter = nodemailer.createTransport({
+// Sends one email and resolves when it's accepted by the mail server. Throws on failure.
+const sendMail = async (subscriberMail, letterSubject, letterHtml) => {
+  const transporter = nodemailer.createTransport({
     service: process.env.NODEMAILER_SERVICE,
     auth: {
       user: process.env.NODEMAILER_USER,
       pass: process.env.NODEMAILER_PASSWORD,
     },
+    ...TIMEOUTS,
   });
 
   const mailOptions = {
-    // from: process.env.NODE_ENV === "production" ? configs.production.email.mailUser : configs.development.email.mailUser,
     from: process.env.NODEMAILER_USER,
     to: subscriberMail,
     subject: letterSubject,
     html: letterHtml,
   };
 
-  const result = await transporter.sendMail(mailOptions);
-
-  return result;
+  return transporter.sendMail(mailOptions);
 };
+
+// Fire-and-forget: starts sending and returns immediately. Use it after the main work
+// (saving a user, paying an order) is done, so a slow or broken mail server never
+// delays the response. Failures are only logged.
+const sendMailInBackground = (subscriberMail, letterSubject, letterHtml) => {
+  sendMail(subscriberMail, letterSubject, letterHtml).catch((err) => {
+    logger.error(`Failed to send email "${letterSubject}" to ${subscriberMail}`, err);
+  });
+};
+
+module.exports = sendMail;
+module.exports.sendMailInBackground = sendMailInBackground;

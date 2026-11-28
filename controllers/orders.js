@@ -1,6 +1,6 @@
 const Order = require("../models/Order");
 const Product = require("../models/Product");
-const sendMail = require("../commonHelpers/mailSender");
+const { sendMailInBackground } = require("../commonHelpers/mailSender");
 const jwt = require("jsonwebtoken");
 const validateOrderForm = require("../validation/validationHelper");
 const productAvailibilityChecker = require("../commonHelpers/productAvailibilityChecker");
@@ -43,15 +43,11 @@ const isOwnerOrAdmin = (order, user) =>
 // Guest orders have no owner; the order id (returned only to whoever placed the order) is the access check.
 const canModifyOrder = (order, user) => (order.guest || !order.customerId ? true : isOwnerOrAdmin(order, user));
 
-// Sending email must not fail a request whose DB change already succeeded.
-const sendOrderMail = async (order, letter) => {
-  if (!order.email) return null;
-  try {
-    return await sendMail(order.email, letter.subject, letter.html);
-  } catch (err) {
-    console.error("Failed to send order email", err);
-    return null;
-  }
+// Sent in the background: a slow or broken mail server must not delay or fail a request
+// whose DB change already succeeded (e.g. the customer has just paid).
+const sendOrderMail = (order, letter) => {
+  if (!order.email) return;
+  sendMailInBackground(order.email, letter.subject, letter.html);
 };
 
 exports.placeOrder = async (req, res) => {
@@ -212,9 +208,9 @@ exports.updateOrder = async (req, res) => {
     const order = await Order.findByIdAndUpdate(req.params.id, { $set: updates }, { new: true }).populate("customerId");
 
     const letter = updates.paymentStatus === "paid" ? orderEmails.paid(order) : orderEmails.updated(order);
-    const mailResult = await sendOrderMail(order, letter);
+    res.json({ order });
 
-    res.json({ order, mailResult });
+    sendOrderMail(order, letter);
   } catch (err) {
     res.status(400).json({
       message: `Error happened on server when updating an order "${err}" `,
@@ -236,9 +232,9 @@ exports.cancelOrder = async (req, res) => {
 
     const order = await Order.findByIdAndUpdate(req.params.id, { canceled: true }, { new: true }).populate("customerId");
 
-    const mailResult = await sendOrderMail(order, orderEmails.canceled(order));
+    res.json({ order });
 
-    res.json({ order, mailResult });
+    sendOrderMail(order, orderEmails.canceled(order));
   } catch (err) {
     res.status(400).json({
       message: `Error happened on server: "${err}" `,
