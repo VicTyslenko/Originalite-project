@@ -22,7 +22,7 @@ const VerificationPage = () => {
         }
       } catch (error: any) {
         console.error(error);
-        setServerMessage(error.response.data.message);
+        setServerMessage((error.response?.data ?? { message: error.message }).message);
       }
     })();
 

@@ -8,6 +8,6 @@ export const postProductFetch = createAsyncThunk("product/newProductData", async
 
 		return data;
 	} catch (err) {
-		return rejectWithValue(err.response.data);
+		return rejectWithValue(err.response?.data ?? { message: err.message });
 	}
 });

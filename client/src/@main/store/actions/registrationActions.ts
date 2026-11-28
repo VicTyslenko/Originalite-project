@@ -17,7 +17,7 @@ export const registerFetchData = createAsyncThunk<ResponseData, RegisterProps>(
       });
       return data;
     } catch (err: any) {
-      return rejectWithValue(err.response.data);
+      return rejectWithValue(err.response?.data ?? { message: err.message });
     }
   },
 );

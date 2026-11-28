@@ -13,7 +13,7 @@ export const ordersFetchData = createAsyncThunk<OrderModel, OrdersParamsProps>(
 
       return data;
     } catch (err: any) {
-      return rejectWithValue(err.response.data);
+      return rejectWithValue(err.response?.data ?? { message: err.message });
     }
   },
 );
@@ -26,7 +26,7 @@ export const updateOrder = createAsyncThunk<OrderModel, UpdateOrderProps>(
 
       return data;
     } catch (error: any) {
-      return rejectWithValue(error.response.data);
+      return rejectWithValue(error.response?.data ?? { message: error.message });
     }
   },
 );
