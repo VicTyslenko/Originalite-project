@@ -8,7 +8,6 @@ Found while writing the frontend docs (Nov 2026). Remove an entry when it's fixe
 |---|-------|-------|-----|
 | 1 | Wishlist add/remove use the **private** instance under the name `axiosInstance`, and `categoriesApi`/`colorsApi`/`productsApi` also import the default (private) export for public data. Works, but the naming is misleading and public calls get the 3 s timeout. | [services/api/](../../client/src/services/api/) | Use `publicInstance` for public endpoints; name the default import `privateInstance` everywhere. |
 | 2 | `/editor/*` and `/account/*` have no route guard — anyone can open the admin UI. The server rejects admin requests, so this is UX rather than a security hole. | [routes/index.tsx](../../client/src/routes/index.tsx) | Add a `RequireAuth` / `RequireAdmin` wrapper using `useUserData()`. |
-| 3 | `ordersFetchData` and `updateOrder` share the action type `"orders/actionFetchData"`, so `updateOrder` results land in the slice as if they were a new order. | [@main/store/actions/orders/ordersActions.ts](../../client/src/@main/store/actions/orders/ordersActions.ts) | Give `updateOrder` its own type, e.g. `"orders/updateOrder"`. |
 
 ## Cleanup
 
@@ -24,3 +23,5 @@ Found while writing the frontend docs (Nov 2026). Remove an entry when it's fixe
 
 - Token refresh never fired: the interceptor listened for `403`, the backend sends `401` → now refreshes on `401`.
 - `refreshToken()` swallowed errors and the interceptor retried with `Bearer undefined` → returns `null` on failure, clears the session, and the original error is surfaced.
+- `updateOrder` shared the action type `"orders/actionFetchData"` with `ordersFetchData`, wiping order data when paying; a failed payment cleared the order silently → own action type, errors shown, order kept for retry.
+- Payment form accepted a pre-filled, expired card date with no visible error → empty date by default, month+year expiry check, errors shown under the selects.

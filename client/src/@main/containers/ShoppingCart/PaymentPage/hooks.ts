@@ -4,6 +4,7 @@ import { clearOrderData } from "@main/store/slices/orders/ordersSlice";
 import { useStoreDispatch } from "hooks/use-store-dispatch";
 import { useUserData } from "hooks/use-user-data";
 import { useEffect, useState } from "react";
+import toast from "react-hot-toast";
 import { useNavigate } from "react-router-dom";
 import { useStoreSelector } from "shared/hooks/global/use-store-selector";
 import { LoadingStatus } from "shared/models/modal.models";
@@ -37,34 +38,38 @@ export const usePaymentPage = () => {
 
   // Submit form handler
   const handleSubmit = async ({ resetForm }: SubmitPaymentProps) => {
-    try {
-      if (orderData?.orderId) {
-        const response = await dispatch(
-          updateOrder({
-            orderId: orderData.orderId,
-            params: {
-              email: user?.email || orderData.orderDetails.email,
-              letterSubject: "Order Payment Confirmation",
-              letterHtml: "<p>Your order has been successfully paid. Thank you for shopping with us!</p>",
-              paymentStatus: "paid",
-            },
-          }),
-        );
-
-        if (response.meta.requestStatus === "fulfilled") {
-          if (user) {
-            dispatch(deleteCart());
-          } else {
-            dispatch(clearCart());
-          }
-        }
-
-        handleCleanOrder();
-        resetForm();
-      }
-    } catch (error) {
-      console.error(error);
+    // No order to pay for (e.g. page reloaded / session expired) — tell the user instead of doing nothing.
+    if (!orderData?.orderId) {
+      toast.error("Your order details were not found. Please enter your delivery details again.");
+      navigate("/address-details");
+      return;
     }
+
+    const response = await dispatch(
+      updateOrder({
+        orderId: orderData.orderId,
+        params: {
+          email: user?.email || orderData.orderDetails.email,
+          paymentStatus: "paid",
+        },
+      }),
+    );
+
+    // Failed: keep the order, cart and form so the customer can try again.
+    if (updateOrder.rejected.match(response)) {
+      toast.error(response.payload?.message || "Payment failed. Please try again.");
+      return;
+    }
+
+    // Succeeded: only now clear the cart and order, and show the thank-you modal.
+    if (user) {
+      dispatch(deleteCart());
+    } else {
+      dispatch(clearCart());
+    }
+
+    handleCleanOrder();
+    resetForm();
   };
 
   useEffect(

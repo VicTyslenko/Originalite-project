@@ -18,8 +18,10 @@ export const ordersFetchData = createAsyncThunk<OrderModel, OrdersParamsProps>(
   },
 );
 
-export const updateOrder = createAsyncThunk<OrderModel, UpdateOrderProps>(
-  "orders/actionFetchData",
+// Own action type: sharing "orders/actionFetchData" made the slice treat a payment like placing a
+// new order (wiping order data on pending and storing the wrong payload on success).
+export const updateOrder = createAsyncThunk<OrderModel, UpdateOrderProps, { rejectValue: { message: string } }>(
+  "orders/updateOrder",
   async ({ orderId, params }, { rejectWithValue }) => {
     try {
       const { data } = await privateInstance.put(`/orders/${orderId}`, params);
