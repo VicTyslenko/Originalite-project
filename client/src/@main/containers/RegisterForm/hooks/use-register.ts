@@ -14,6 +14,8 @@ export const useRegister = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const [errorMessage, setErrorMessage] = useState("");
   const [open, setOpen] = useState(false);
+  // Kept separately because the form is reset after success, but "Resend email" still needs the address.
+  const [registeredEmail, setRegisteredEmail] = useState("");
 
   const currentTab = searchParams.get("tab") || "login";
 
@@ -30,8 +32,11 @@ export const useRegister = () => {
     try {
       await dispatch(registerFetchData(values)).unwrap();
 
-      // setOpen(true);
-      // resetForm();
+      // Success: show the "verify your email" modal and clear the form.
+      setErrorMessage("");
+      setRegisteredEmail(values.email);
+      setOpen(true);
+      resetForm();
     } catch (error: any) {
       setErrorMessage(error.message);
       console.error(error);
@@ -43,10 +48,10 @@ export const useRegister = () => {
     navigate("/");
   };
 
-  // resend email link handler
-  const handleResendLink = async (email: string) => {
+  // resend email link handler — uses the address that was just registered
+  const handleResendLink = async () => {
     try {
-      const response = await resendEmailLink(email);
+      const response = await resendEmailLink(registeredEmail);
 
       if (response.status === 200) {
         toast.success("The mail was resent!");
