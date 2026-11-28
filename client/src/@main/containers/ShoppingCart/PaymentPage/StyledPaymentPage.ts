@@ -43,6 +43,11 @@ export const PaymentWrapper = styled.div`
     margin-bottom: 30px;
   }
 
+  /* Sits just under the expiry selects, pulling up into .flex-select's bottom margin */
+  & .expiry-error {
+    margin: -22px 0 30px;
+  }
+
   & .cvv {
     display: flex;
     align-items: end;

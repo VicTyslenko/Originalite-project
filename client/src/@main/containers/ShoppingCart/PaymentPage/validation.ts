@@ -1,5 +1,16 @@
 import * as yup from "yup";
 
+// A card is valid until the last day of its expiry month.
+const isNotExpired = (month?: string, year?: string) => {
+  if (!month || !year) return true; // "required" rules report missing values
+
+  const now = new Date();
+  const expiryYear = Number(year);
+  const expiryMonth = Number(month);
+
+  return expiryYear > now.getFullYear() || (expiryYear === now.getFullYear() && expiryMonth >= now.getMonth() + 1);
+};
+
 export const validationSchema = yup.object({
   card: yup
     .string()
@@ -9,15 +20,13 @@ export const validationSchema = yup.object({
     .string()
     .required("Cardholder's name is required")
     .matches(/^[a-zA-Z\s]+$/, "Cardholder's name must only contain letters"),
-  month: yup
-    .number()
-    .required("Expiration month is required")
-    .min(1, "Month must be between 1 and 12")
-    .max(12, "Month must be between 1 and 12"),
+  month: yup.string().required("Select the expiry month"),
   year: yup
-    .number()
-    .required("Expiration year is required")
-    .min(new Date().getFullYear(), "Year cannot be in the past"),
+    .string()
+    .required("Select the expiry year")
+    .test("not-expired", "This card has expired", function (year) {
+      return isNotExpired(this.parent.month, year);
+    }),
   cvv: yup
     .string()
     .required("CVV is required")

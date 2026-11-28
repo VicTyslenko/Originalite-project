@@ -15,10 +15,9 @@ export type SubmitProps = {
 
 export type UpdateOrderProps = {
   orderId: string;
+  // The confirmation email is built on the server (letterSubject/letterHtml are ignored there).
   params: {
     email?: string;
-    letterSubject: string;
-    letterHtml: string;
     paymentStatus: string;
   };
 };
