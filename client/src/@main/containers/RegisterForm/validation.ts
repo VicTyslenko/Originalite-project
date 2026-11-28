@@ -11,7 +11,7 @@ export const validationRegisterSchema = yup.object({
 		.matches(ALPHANUMERIC, "Login can contain only letters and digits")
 		.min(3, "Login must be between 3 and 10 characters")
 		.max(10, "Login must be between 3 and 10 characters"),
-	firstName: yupj
+	firstName: yup
 		.string()
 		.required("Enter your first name")
 		.matches(LETTERS_ONLY, "First name can contain only letters")
